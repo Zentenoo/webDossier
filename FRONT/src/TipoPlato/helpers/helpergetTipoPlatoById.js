@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export async function getTipoPlatoById(id) {
   try {
-    const url = `http://localhost:3000/tipo_plato/${id}`;
+    const url = `/tipo_plato/${id}`;
     const response = await axios.get(url);
     const tipoPlato = {
       id: response.data.id,

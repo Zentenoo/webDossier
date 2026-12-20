@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export async function getAllReserva() {
-  const url = 'http://localhost:3000/reserva';
+  const url = '/reserva';
   const resp = await axios.get(url);
   if (resp.status === 200) {
     const reservas = resp.data.map((reserva) => ({

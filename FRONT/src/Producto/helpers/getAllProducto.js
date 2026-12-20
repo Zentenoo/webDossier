@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export async function getAllProducto() {
-  const url = 'http://localhost:3000/producto';
+  const url = '/producto';
   const resp = await axios.get(url);
 
   if (resp.status === 200) {

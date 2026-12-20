@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export async function getAllServicios(){
-    var url='http://localhost:3000/servicio'
+    var url='/servicio'
     const resp=await axios.get(url)
     console.log("Fechas obtenidas del servidor:", resp.data.map(servicio => servicio.fechaInicio));
     const servicios = resp.data.map(servicio =>({

@@ -55,7 +55,7 @@ export const EditProductoPage = () => {
     const onSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.put(`http://localhost:3000/producto/${params.id}`, {
+            await axios.put(`/producto/${params.id}`, {
                 nombre: formData.strNombre,
                 descripcion: formData.strDescripcion,
                 precio: formData.intPrecio,

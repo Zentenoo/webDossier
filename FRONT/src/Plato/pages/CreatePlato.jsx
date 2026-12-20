@@ -46,7 +46,7 @@ export const CreatePlatoPage = () => {
     const onSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.post("http://localhost:3000/plato", {
+            await axios.post("/plato", {
                 "nombre": formData.strNombre,
                 "descripcion": formData.strDescripcion,
                 "estado": formData.boolEstado,

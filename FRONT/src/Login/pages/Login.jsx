@@ -49,7 +49,7 @@ export const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:3000/login', credentials);
+      const response = await axios.post('/login', credentials);
       const token = response.data.token; 
       console.log(response.data)
 

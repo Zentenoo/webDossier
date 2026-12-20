@@ -17,7 +17,7 @@ export const UsuarioActualizar = ({ usuario }) => {
         if (usuario) {
             setUsuarioData({
                 nombre: usuario.Nombre,
-                contraseña: usuario.Contraseña,
+                contraseña: "", // vacía = no cambiar la contraseña
                 apellido: usuario.Apellido,
                 telefono: usuario.Telefono,
                 correo: usuario.Correo,
@@ -38,7 +38,7 @@ export const UsuarioActualizar = ({ usuario }) => {
             esanfitrion: usuarioData.esanfitrion || false,
           };
         try {
-            await axios.put(`http://localhost:3000/usuario/${usuario.id}`, dataToSend);
+            await axios.put(`/usuario/${usuario.id}`, dataToSend);
             console.log(dataToSend)
             window.location.href = "/usuario/lista";
         } catch (error) {
@@ -96,14 +96,14 @@ export const UsuarioActualizar = ({ usuario }) => {
                                 />
                             </div>
                             <div className="mb-3">
-                                <label htmlFor="contraseña" className="form-label">Contraseña</label>
+                                <label htmlFor="contraseña" className="form-label">Nueva contraseña</label>
                                 <input
                                     className="form-control"
                                     type="password"
                                     name="contraseña"
                                     value={usuarioData.contraseña}
                                     onChange={handleInputChange}
-                                    required
+                                    placeholder="Déjala vacía para no cambiarla"
                                 />
                             </div>
                             <div className="mb-3">

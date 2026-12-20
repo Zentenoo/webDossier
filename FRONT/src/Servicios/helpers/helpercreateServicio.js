@@ -2,7 +2,7 @@ import axios from "axios";
 
 export async function createServicio(servicio, listaPlatos) {
   try {
-    const url = "http://localhost:3000/servicio"; // Ajusta la URL de tu servidor
+    const url = "/servicio"; // Ajusta la URL de tu servidor
     console.log("Enviando solicitud al servidor:", { servicio, listaPlatos });
     const response = await axios.post(url, { servicio, listaPlatos });
 

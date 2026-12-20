@@ -12,7 +12,7 @@ CREATE TABLE usuario (
     apellido     VARCHAR(100),
     telefono     VARCHAR(30),
     correo       VARCHAR(150) NOT NULL UNIQUE,
-    "contraseña" VARCHAR(255) NOT NULL,
+    "contraseña" VARCHAR(255) NOT NULL,  -- hash bcrypt, nunca texto plano
     estado       BOOLEAN NOT NULL DEFAULT TRUE,
     esadmin      BOOLEAN NOT NULL DEFAULT FALSE,
     esanfitrion  BOOLEAN NOT NULL DEFAULT FALSE,
@@ -87,9 +87,10 @@ CREATE TABLE consumo (
 -- ---------------------------------------------------------------
 -- Datos de prueba
 -- ---------------------------------------------------------------
+-- Contraseñas: admin123 y cliente123 (guardadas como hash bcrypt)
 INSERT INTO usuario (nombre, apellido, telefono, correo, "contraseña", esadmin, esanfitrion) VALUES
-  ('Admin',  'Demo',    '70000000', 'admin@dossier.test',   'admin123',   TRUE,  FALSE),
-  ('Ana',    'Cliente', '70000001', 'cliente@dossier.test', 'cliente123', FALSE, FALSE);
+  ('Admin',  'Demo',    '70000000', 'admin@dossier.test',   '$2b$10$3aIZp.T6BEOnvJzRsukazuRN8EksKcrA9A0arPX7InfeRmeptQcSi', TRUE,  FALSE),
+  ('Ana',    'Cliente', '70000001', 'cliente@dossier.test', '$2b$10$1eQE3CYF93STNS1qn6BCqOyPXOervvdnBfePcD4dZM.0rhVepXLZW', FALSE, FALSE);
 
 INSERT INTO tipoplato (nombre, descripcion) VALUES
   ('Entrada',      'Platos para abrir el apetito'),

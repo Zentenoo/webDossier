@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export async function getAllConsumo() {
-    const url = 'http://localhost:3000/consumo';
+    const url = '/consumo';
     const resp = await axios.get(url);
     if (resp.status === 200) {
         const consumos = resp.data.map((consumo) => ({

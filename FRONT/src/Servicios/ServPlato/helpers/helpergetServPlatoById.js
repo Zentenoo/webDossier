@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export async function getServPlatoById(id) {
   try {
-    const url = `http://localhost:3000/servplato/${id}`;
+    const url = `/servplato/${id}`;
     const response = await axios.get(url);
     const servPlato = {
       id: response.data.id,

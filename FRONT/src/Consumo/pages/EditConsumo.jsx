@@ -60,7 +60,7 @@ export const EditConsumo = ({ consumo }) => {
         e.preventDefault();
         try {
             // Enviar datos al servidor
-            await axios.put(`http://localhost:3000/consumo/${consumo.id}`, {
+            await axios.put(`/consumo/${consumo.id}`, {
                 fecha: formData.fecha,
                 estado: formData.estado,
                 total: formData.total,

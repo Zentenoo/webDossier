@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export async function getAllPlato() {
-  const url = 'http://localhost:3000/plato';
+  const url = '/plato';
   const resp = await axios.get(url);
   if (resp.status === 200) {
     const platos = resp.data.map((plato) => ({

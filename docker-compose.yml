@@ -1,0 +1,24 @@
+# Base de datos PostgreSQL para Dossier (panel de administración y sitio de clientes).
+# Al crearse por primera vez, carga database/schema.sql con las tablas y los datos de prueba.
+#   docker compose up -d      -> levanta la base en localhost:5432
+#   docker compose down -v    -> la borra (la próxima vez se vuelve a cargar el esquema)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dossier-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: dossier
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - dossier-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dossier"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  dossier-data:

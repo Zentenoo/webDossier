@@ -1,65 +1,49 @@
 const pool = require('../db');
 
+// Columnas que se pueden devolver al cliente: nunca incluye la contraseña.
+const PUBLIC_COLUMNS = 'id, nombre, apellido, telefono, correo, estado, esadmin, esanfitrion, foto';
+
 const Usuario = {
-  async findByEmailAndPassword(correo, contraseña) {
-    try {
-      const result = await pool.query('SELECT * FROM Usuario WHERE correo = $1 AND contraseña = $2', [correo, contraseña]);
-      return result.rows[0];
-    } catch (error) {
-      throw error;
-    }
+  // Uso interno (login): incluye el hash de la contraseña.
+  async findByEmail(correo) {
+    const result = await pool.query('SELECT * FROM usuario WHERE correo = $1', [correo]);
+    return result.rows[0];
   },
 
-  async register(nombre, contraseña, apellido, telefono, correo, foto, estado, esadmin, esanfitrion) {
-    try {
-      const result = await pool.query(
-        'INSERT INTO Usuario (Nombre, Contraseña, Apellido, Telefono, Correo, Estado, EsAdmin, EsAnfitrion, Foto) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *',
-        [nombre, contraseña, apellido, telefono, correo, estado, esadmin, esanfitrion, foto]
-      );
-      return result.rows[0];
-    } catch (error) {
-      throw error;
-    }
+  async register({ nombre, hash, apellido, telefono, correo, foto, estado = true, esadmin = false, esanfitrion = false }) {
+    const result = await pool.query(
+      `INSERT INTO usuario (nombre, "contraseña", apellido, telefono, correo, estado, esadmin, esanfitrion, foto)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${PUBLIC_COLUMNS}`,
+      [nombre, hash, apellido, telefono, correo, estado, esadmin, esanfitrion, foto]
+    );
+    return result.rows[0];
   },
 
   async getById(id) {
-    try {
-      const result = await pool.query('SELECT * FROM Usuario WHERE id = $1', [id]);
-      return result.rows[0];
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  async deleteById(id) {
-    try {
-      const result = await pool.query('DELETE FROM Usuario WHERE id=$1 RETURNING *', [id]);
-      return result.rowCount > 0;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  async update(id, nombre, contraseña, apellido, telefono, correo, estado, esadmin, esanfitrion, foto) {
-    try {
-      const result = await pool.query(
-        'UPDATE Usuario SET Nombre=$2, Contraseña=$3, Apellido=$4, Telefono=$5, Correo=$6, Estado=$7, EsAdmin=$8, EsAnfitrion=$9, Foto=$10 WHERE id=$1 RETURNING *',
-        [id, nombre, contraseña, apellido, telefono, correo, estado, esadmin, esanfitrion, foto]
-      );
-      return result.rows[0];
-    } catch (error) {
-      throw error;
-    }
+    const result = await pool.query(`SELECT ${PUBLIC_COLUMNS} FROM usuario WHERE id = $1`, [id]);
+    return result.rows[0];
   },
 
   async getAll() {
-    try {
-      const allUsuarios = await pool.query('SELECT * FROM Usuario');
-      return allUsuarios.rows;
-    } catch (error) {
-      throw error;
-    }
-  }
+    const result = await pool.query(`SELECT ${PUBLIC_COLUMNS} FROM usuario ORDER BY id`);
+    return result.rows;
+  },
+
+  async deleteById(id) {
+    const result = await pool.query('DELETE FROM usuario WHERE id = $1', [id]);
+    return result.rowCount > 0;
+  },
+
+  // Si "hash" es null, la contraseña no cambia.
+  async update(id, { nombre, hash, apellido, telefono, correo, estado, esadmin, esanfitrion, foto }) {
+    const result = await pool.query(
+      `UPDATE usuario SET nombre = $2, "contraseña" = COALESCE($3, "contraseña"), apellido = $4, telefono = $5,
+              correo = $6, estado = $7, esadmin = $8, esanfitrion = $9, foto = $10
+       WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+      [id, nombre, hash, apellido, telefono, correo, estado, esadmin, esanfitrion, foto]
+    );
+    return result.rows[0];
+  },
 };
 
 module.exports = Usuario;

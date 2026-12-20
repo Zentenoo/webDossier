@@ -1,3 +1,4 @@
+import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getServicioById } from "../helpers/helpergeServicioById";
@@ -9,13 +10,10 @@ export const EditServicioPage = () => {
   const [error, setError] = useState("");
 
   const getServicioWithFechasById = (id) => {
-    return fetch(`http://localhost:3000/servicio/${id}`).then((response) => {
-      if (response.ok) {
-        return response.json();
-      } else {
-        return "error";
-      }
-    });
+    return axios
+      .get(`/servicio/${id}`)
+      .then((response) => response.data)
+      .catch(() => "error");
   };
 
 useEffect(() => {

@@ -37,7 +37,7 @@ export const CreateProductoPage = () => {
     const onSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.post("http://localhost:3000/producto", {
+            await axios.post("/producto", {
                 "nombre": formData.strNombre,
                 "descripcion": formData.strDescripcion,
                 "precio": formData.intPrecio,

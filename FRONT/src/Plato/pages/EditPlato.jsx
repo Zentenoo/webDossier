@@ -72,7 +72,7 @@ export const EditPlato = ({ plato }) => {
         e.preventDefault();
         try {
             // Enviar datos al servidor
-            await axios.put(`http://localhost:3000/plato/${plato.id}`, {
+            await axios.put(`/plato/${plato.id}`, {
                 nombre: formData.strNombre,
                 descripcion: formData.strDescripcion,
                 estado: formData.boolEstado,

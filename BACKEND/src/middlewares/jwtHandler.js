@@ -1,13 +1,13 @@
 const jwt = require('jsonwebtoken');
-const secretKey = 'tu_clave_secreta';
+const { jwtSecret, jwtExpiresIn } = require('../config');
 
 const crearToken = (payload) => {
-  return jwt.sign(payload, secretKey, { expiresIn: '24h' });
+  return jwt.sign(payload, jwtSecret, { expiresIn: jwtExpiresIn });
 };
 
 const verificarToken = (token) => {
   try {
-    return jwt.verify(token, secretKey);
+    return jwt.verify(token, jwtSecret);
   } catch (error) {
     throw new Error('Token inválido');
   }

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export async function getServicioById(id) {
   try {
-    const url = `http://localhost:3000/servicio/${id}`;
+    const url = `/servicio/${id}`;
     const response = await axios.get(url);
     const servicio = {
       id: response.data.id,

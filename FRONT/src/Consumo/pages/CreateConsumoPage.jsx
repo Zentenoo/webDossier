@@ -48,7 +48,7 @@ export const CreateConsumoPage = () => {
         e.preventDefault();
         console.log(formData);
         try {
-            await axios.post("http://localhost:3000/consumo", {
+            await axios.post("/consumo", {
                 "fecha": new Date(),
                 "estado": formData.estado,
                 "total": formData.total,

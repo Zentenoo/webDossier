@@ -35,7 +35,7 @@ export const EditReservaPage = ({ reserva }) => {
         e.preventDefault();
         try {
             // Enviar datos al servidor
-            await axios.put(`http://localhost:3000/reserva/${reserva.id}`, {
+            await axios.put(`/reserva/${reserva.id}`, {
                 estado: formData.boolEstado,
             });
             window.location.href = "/reserva";

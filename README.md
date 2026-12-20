@@ -31,11 +31,16 @@ React (Vite)  ──HTTP/JSON──▶  Express  ──SQL──▶  PostgreSQL
 
 **Frontend organizado por funcionalidad** (*feature-based*): cada recurso (Plato, Servicios, Reserva…) es un módulo con sus propios `components/` (presentación), `helpers/` (llamadas a la API con Axios), `pages/` (pantallas) y `routes/` (subrutas). El estado de sesión se comparte con Context API (`AuthContext`).
 
-**Autenticación:** el login devuelve un JWT firmado (válido 24 h) y el frontend guarda el estado de la sesión. El middleware `authenticateToken` ya está implementado, pero las rutas todavía no lo aplican: por ahora la protección es solo del lado del cliente.
+**Seguridad:**
+- Contraseñas guardadas con hash **bcrypt**; ninguna respuesta de la API ni el token incluyen la contraseña.
+- Login con **JWT** (`Authorization: Bearer <token>`). Una sola política de acceso en `index.js` exige token de administrador en todas las rutas, salvo `POST /login`.
+- El frontend agrega el token a cada petición con un interceptor de Axios (`src/config/api.js`) y cierra la sesión si la API responde 401.
+- Configuración y secretos (base de datos, clave JWT, CORS) en variables de entorno (`.env`), fuera del código.
 
 ## Funcionalidades
 
 - Inicio de sesión con JWT. Solo los usuarios con `esadmin = true` entran al panel.
+- API protegida: sin un token de administrador válido responde 401/403.
 - CRUD de platos, tipos de plato, productos, servicios y usuarios.
 - Asignación de platos a cada servicio (tabla `servplato`).
 - Gestión de reservas (cambio de estado) y registro de consumos.
@@ -50,22 +55,43 @@ React (Vite)  ──HTTP/JSON──▶  Express  ──SQL──▶  PostgreSQL
 
 ### 1. Base de datos
 
+**Con Docker** (recomendado):
+
+```bash
+docker compose up -d
+```
+
+Levanta PostgreSQL en `localhost:5432` (usuario `postgres`, contraseña `root`, base `dossier`) y carga `database/schema.sql` automáticamente.
+
+**Con un PostgreSQL instalado:**
+
 ```bash
 createdb dossier
 psql -d dossier -f database/schema.sql
 ```
 
-El script crea las tablas y carga datos de prueba. La conexión está en `BACKEND/src/db.js` (por defecto: usuario `postgres`, contraseña `root`, `localhost:5432`). Cámbiala ahí si tu PostgreSQL usa otras credenciales.
+El script crea las tablas y carga datos de prueba (las contraseñas ya van con hash).
 
 ### 2. Backend (puerto 3000)
 
 ```bash
 cd BACKEND
+cp .env.example .env     # en Windows: copy .env.example .env
 npm install
 npm run dev
 ```
 
-### 3. Frontend
+Edita `.env` con los datos de tu PostgreSQL y una clave `JWT_SECRET` propia:
+
+| Variable | Para qué sirve | Valor por defecto |
+|---|---|---|
+| `PORT` | Puerto de la API | `3000` |
+| `CORS_ORIGIN` | URL del frontend autorizada | `http://localhost:5173` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Conexión a PostgreSQL | `localhost`, `5432`, `postgres`, —, `dossier` |
+| `JWT_SECRET` | Clave para firmar los tokens (**obligatoria**) | — |
+| `JWT_EXPIRES_IN` | Duración de la sesión | `24h` |
+
+### 3. Frontend (puerto 5173)
 
 En otra terminal:
 
@@ -75,7 +101,7 @@ npm install
 npm run dev
 ```
 
-Abre la URL que muestra Vite (normalmente http://localhost:5173).
+Abre http://localhost:5173. Si la API corre en otra dirección, crea `FRONT/.env` a partir de `.env.example` y cambia `VITE_API_URL`.
 
 ### Usuario de prueba
 
@@ -86,6 +112,8 @@ Abre la URL que muestra Vite (normalmente http://localhost:5173).
 ## API
 
 El archivo `peticion.http` tiene ejemplos de peticiones para la extensión REST Client de VS Code.
+
+Todas las rutas, salvo `POST /login`, requieren el encabezado `Authorization: Bearer <token>` de un administrador.
 
 | Recurso | Endpoints |
 |---|---|
@@ -107,13 +135,17 @@ webDossier/
 │   ├── controllers/   # Lógica de cada recurso
 │   ├── models/        # Consultas SQL (pg)
 │   ├── routes/        # Rutas de Express
-│   ├── middlewares/   # JWT
-│   └── index.js       # Servidor
-├── FRONT/src/         # Un módulo por recurso: components, helpers, pages, routes
-└── database/schema.sql
+│   ├── middlewares/   # JWT: authenticateToken, requireAdmin
+│   ├── config.js      # Lee las variables de entorno
+│   └── index.js       # Servidor y política de acceso
+├── FRONT/src/
+│   ├── config/api.js  # URL de la API y token en cada petición (Axios)
+│   └── ...            # Un módulo por recurso: components, helpers, pages, routes
+├── database/schema.sql  # Tablas y datos de prueba
+└── docker-compose.yml   # PostgreSQL listo para usar
 ```
 
 ## Notas
 
-- Este backend y el de clienteDossier usan el puerto 3000, así que hay que correrlos de a uno.
-- Proyecto académico (2023). Las credenciales de la base de datos y la clave JWT están escritas en el código para facilitar la ejecución local, y las contraseñas se guardan sin hash. No son configuraciones para producción.
+- Panel de administración en los puertos 3000 (API) y 5173 (web); el sitio de clientes usa 3001 y 5174, así que se pueden correr los dos a la vez.
+- Proyecto académico (2023), mejorado en 2026: configuración por variables de entorno, contraseñas con bcrypt y API protegida con JWT.

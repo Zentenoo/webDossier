@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export async function editServicio(id, nombre, descripcion, fechaInicio, fechaFin, cupo, precio, estado, foto) {
-  var url = `http://localhost:3000/servicio/${id}`;
+  var url = `/servicio/${id}`;
   const data = {
     nombre: nombre,
     descripcion: descripcion,
